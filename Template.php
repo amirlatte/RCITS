@@ -1,33 +1,3 @@
-<?php
-session_start();
-
-// Database connection
-$conn = new mysqli("localhost", "root", "", "ruangcafe");
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
-}
-
-// Restrict access to only logged-in users
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
-    exit();
-}
-
-// ADMIN ONLY PAGE? Uncomment the lines below
-// if ($_SESSION['user_role'] !== 'admin') {
-//     header("Location: ItemList.php");
-//     exit();
-// }
-
-$message = '';
-
-// ===== MEMBER: ADD YOUR PHP LOGIC HERE (POST handling, queries) =====
-// Example of showing a message:
-// $message = '<div class="message success">Saved successfully.</div>';
-// $message = '<div class="message error">Something went wrong.</div>';
-
-?>
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -70,6 +40,11 @@ $message = '';
             height: 60px;
             width: auto;
         }
+        .Logo span {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
         .navlink {
             color: white;
             text-decoration: none;
@@ -80,10 +55,49 @@ $message = '';
         .navlink:hover {
             background: #34495e;
         }
+        .sidebar {
+            background-color: #243447;
+            position: fixed;
+            top: 90px;
+            left: 0;
+            width: 250px;
+            height: calc(100vh - 90px);
+            padding: 20px 0;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .sidebar-title {
+            color: #8fa3b8;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: 15px 25px 8px 25px;
+        }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+            font-size: 0.98rem;
+            padding: 12px 25px;
+            border-left: 4px solid transparent;
+        }
+        .sidebar a:hover {
+            background: #34495e;
+        }
+        .sidebar a.active {
+            background: #34495e;
+            border-left: 4px solid #1abc9c;
+        }
         .maincontent {
-            margin: 0 auto;
-            margin-top: 110px;
+            margin-left: 250px;
+            margin-top: 90px;
+            padding: 30px;
+        }
+        .contentbox {
             max-width: 1000px;
+            margin: 0 auto;
             padding: 30px 20px;
             background: #fff;
             border-radius: 10px;
@@ -185,7 +199,7 @@ $message = '';
             color: white;
             text-align: center;
             padding: 15px 0;
-            margin-top: 60px;
+            margin-left: 250px;
         }
     </style>
 </head>
@@ -194,17 +208,11 @@ $message = '';
     <header class="header">
         <div class="header-left">
             <div class="Logo">
-                <img src="Image/RuangCafeLogo.png" alt="LogoRuangCafe">
+                <span>Ruang Cafe Inventory</span>
             </div>
-            <a href="ItemList.php" class="navlink"><i class="fas fa-box"></i> Items</a>
-            <a href="SupplierList.php" class="navlink"><i class="fas fa-truck"></i> Suppliers</a>
-            <a href="PurchaseOrder.php" class="navlink"><i class="fas fa-file-invoice"></i> Purchase Orders</a>
-            <?php if ($_SESSION['user_role'] === 'admin'): ?>
-                <a href="UserList.php" class="navlink"><i class="fas fa-users"></i> Users</a>
-            <?php endif; ?>
         </div>
         <div class="header-right">
-            <span style="color:white;"><i class="fas fa-user-circle"></i> <?= htmlspecialchars($_SESSION['user_name']) ?></span>
+            <span style="color:white;"><i class="fas fa-user-circle"></i> User Name</span>
             <a href="logout.php" class="navlink"
                onclick="return confirm('Are you sure you want to log out?');">
                 <i class="fas fa-sign-out-alt"></i> Logout
@@ -212,44 +220,60 @@ $message = '';
         </div>
     </header>
 
+    <!-- ===== SIDEBAR (DO NOT CHANGE, only move class="active" to the current page) ===== -->
+    <aside class="sidebar">
+        <div class="sidebar-title">Inventory Item Management</div>
+        <a href="ItemList.php" class="active"><i class="fas fa-box"></i> Items</a>
+        <a href="StockMovement.php"><i class="fas fa-exchange-alt"></i> Stock Movement</a>
+
+        <div class="sidebar-title">Supplier and Purchase Management</div>
+        <a href="SupplierList.php"><i class="fas fa-truck"></i> Suppliers</a>
+        <a href="PurchaseOrder.php"><i class="fas fa-file-invoice"></i> Purchase Orders</a>
+    </aside>
+
     <!-- ===== MAIN CONTENT (MEMBER EDITS THIS PART) ===== -->
     <div class="maincontent">
-        <h1>Page Title</h1>
-        <?php if ($message) echo $message; ?>
+        <div class="contentbox">
+            <h1>Page Title</h1>
 
-        <!-- LIST PAGE: use this -->
-        <a href="AddPage.php" class="addbutton"><i class="fas fa-plus"></i> Add</a>
-        <table class="datalist">
-            <thead>
-                <tr>
-                    <th>Column 1</th>
-                    <th>Column 2</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Data 1</td>
-                    <td>Data 2</td>
-                    <td>
-                        <a href="EditPage.php?id=1" class="addbutton"><i class="fas fa-edit"></i> Edit</a>
-                        <button type="button" class="deletebutton"><i class="fas fa-trash"></i> Delete</button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+            <!-- Message examples (delete if not needed) -->
+            <div class="message success">Saved successfully.</div>
+            <div class="message error">Something went wrong.</div>
 
-        <!-- FORM PAGE (add/edit): use this instead of the list above -->
-        <!--
-        <form method="POST">
-            <input type="text" name="field_name" class="forminput" placeholder="Field name" required>
-            <select name="field_select" class="forminput" required>
-                <option value="">Select</option>
-            </select>
-            <button type="submit" class="addbutton"><i class="fas fa-save"></i> Save</button>
-        </form>
-        <a href="ListPage.php" class="backlink">Back</a>
-        -->
+            <!-- LIST PAGE: use this -->
+            <a href="AddPage.php" class="addbutton"><i class="fas fa-plus"></i> Add</a>
+            <table class="datalist">
+                <thead>
+                    <tr>
+                        <th>Column 1</th>
+                        <th>Column 2</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Data 1</td>
+                        <td>Data 2</td>
+                        <td>
+                            <a href="EditPage.php?id=1" class="addbutton"><i class="fas fa-edit"></i> Edit</a>
+                            <button type="button" class="deletebutton"><i class="fas fa-trash"></i> Delete</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- FORM PAGE (add/edit): use this instead of the list above -->
+            <!--
+            <form method="POST">
+                <input type="text" name="field_name" class="forminput" placeholder="Field name" required>
+                <select name="field_select" class="forminput" required>
+                    <option value="">Select</option>
+                </select>
+                <button type="submit" class="addbutton"><i class="fas fa-save"></i> Save</button>
+            </form>
+            <a href="ListPage.php" class="backlink">Back</a>
+            -->
+        </div>
     </div>
 
     <!-- ===== FOOTER (DO NOT CHANGE) ===== -->
