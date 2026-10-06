@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title><?= htmlspecialchars($page_title) ?> - Ruang Cafe</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <div class="Logo"><span>Ruang Cafe Inventory</span></div>
+        </div>
+        <div class="header-right">
+            <span style="color:white;"><i class="fas fa-user-circle"></i> <?= htmlspecialchars($_SESSION['user_name']) ?> (<?= htmlspecialchars($_SESSION['user_role']) ?>)</span>
+            <a href="logout.php" class="navlink"
+               onclick="return confirm('Are you sure you want to log out?');">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </header>
+
+    <aside class="sidebar">
+        <a href="Dashboard.php" class="<?= $active === 'dashboard' ? 'active' : '' ?>"><i class="fas fa-home"></i> Dashboard</a>
+
+        <?php if (is_admin()): ?>
+            <div class="sidebar-title">User Management</div>
+            <a href="UserList.php" class="<?= $active === 'users' ? 'active' : '' ?>"><i class="fas fa-users"></i> Users</a>
+        <?php endif; ?>
+
+        <div class="sidebar-title">Inventory Item Management</div>
+        <a href="CategoryList.php" class="<?= $active === 'categories' ? 'active' : '' ?>"><i class="fas fa-tags"></i> Categories</a>
+        <a href="ItemList.php" class="<?= $active === 'items' ? 'active' : '' ?>"><i class="fas fa-box"></i> Items</a>
+        <a href="StockMovement.php" class="<?= $active === 'stock' ? 'active' : '' ?>"><i class="fas fa-exchange-alt"></i> Stock Movement</a>
+
+        <div class="sidebar-title">Supplier and Purchase Management</div>
+        <a href="SupplierList.php" class="<?= $active === 'suppliers' ? 'active' : '' ?>"><i class="fas fa-truck"></i> Suppliers</a>
+        <a href="PurchaseOrder.php" class="<?= $active === 'po' ? 'active' : '' ?>"><i class="fas fa-file-invoice"></i> Purchase Orders</a>
+    </aside>
+
+    <div class="maincontent">
+        <div class="contentbox">
+            <h1><?= htmlspecialchars($page_title) ?></h1>
+            <?php if (!empty($message)) echo $message; ?>
