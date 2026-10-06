@@ -43,14 +43,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email']) && isset($_P
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="loginbox">
-        <h1>Ruang Cafe Inventory</h1>
-        <?php if ($message) echo $message; ?>
-        <form method="POST">
-            <input type="email" name="email" class="forminput" placeholder="Email" required>
-            <input type="password" name="password" class="forminput" placeholder="Password" required>
-            <button type="submit" class="addbutton"><i class="fas fa-sign-in-alt"></i> Login</button>
-        </form>
+    <div class="loginpage">
+        <div class="loginleft">
+            <div class="brandicon"><i class="fas fa-mug-hot"></i></div>
+            <h2>Ruang Cafe Inventory</h2>
+            <p>Track your stock, suppliers, and purchase orders in one simple place.</p>
+            <ul>
+                <li><i class="fas fa-box"></i> Monitor stock levels in real time</li>
+                <li><i class="fas fa-bell"></i> Low-stock and expiry alerts</li>
+                <li><i class="fas fa-truck"></i> Manage suppliers and orders</li>
+            </ul>
+        </div>
+        <div class="loginright">
+            <div class="loginbox">
+                <h2>Welcome back</h2>
+                <p class="subtitle">Log in to continue to your dashboard.</p>
+                <?php if ($message) echo $message; ?>
+                <form method="POST">
+                    <label>Email</label>
+                    <div class="inputgroup">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" name="email" class="forminput" placeholder="you@ruangcafe.com" required>
+                    </div>
+                    <label>Password</label>
+                    <div class="inputgroup">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" class="forminput" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="addbutton"><i class="fas fa-sign-in-alt"></i> Login</button>
+                </form>
+            </div>
+        </div>
     </div>
 </body>
 </html>

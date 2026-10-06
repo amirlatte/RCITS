@@ -8,10 +8,13 @@
 <body>
     <header class="header">
         <div class="header-left">
-            <div class="Logo"><span>Ruang Cafe Inventory</span></div>
+            <div class="Logo"><i class="fas fa-mug-hot"></i><span>Ruang Cafe Inventory</span></div>
         </div>
         <div class="header-right">
-            <span style="color:white;"><i class="fas fa-user-circle"></i> <?= htmlspecialchars($_SESSION['user_name']) ?> (<?= htmlspecialchars($_SESSION['user_role']) ?>)</span>
+            <div class="userchip">
+                <i class="fas fa-user-circle"></i> <?= htmlspecialchars($_SESSION['user_name']) ?>
+                <span class="rolebadge"><?= htmlspecialchars($_SESSION['user_role']) ?></span>
+            </div>
             <a href="logout.php" class="navlink"
                onclick="return confirm('Are you sure you want to log out?');">
                 <i class="fas fa-sign-out-alt"></i> Logout
