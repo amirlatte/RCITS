@@ -29,10 +29,7 @@ include 'header.php';
 
 <table class="datalist">
     <thead>
-        <tr>
-            <th>Name</th><th>Phone</th><th>Email</th><th>Address</th>
-            <?php if (is_admin()): ?><th>Action</th><?php endif; ?>
-        </tr>
+        <tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Action</th></tr>
     </thead>
     <tbody>
     <?php if ($suppliers_result->num_rows === 0): ?>
@@ -44,15 +41,18 @@ include 'header.php';
                 <td><?= htmlspecialchars($supplier['SupplierPhone'] ?? '-') ?></td>
                 <td><?= htmlspecialchars($supplier['SupplierEmail'] ?? '-') ?></td>
                 <td><?= htmlspecialchars($supplier['SupplierAddress'] ?? '-') ?></td>
-                <?php if (is_admin()): ?>
                 <td>
-                    <form method="POST" class="actions" onsubmit="return confirm('Delete this supplier?');">
-                        <a href="EditSupplier.php?id=<?= urlencode($supplier['SupplierID']) ?>" class="addbutton"><i class="fas fa-edit"></i> Edit</a>
-                        <input type="hidden" name="delete_id" value="<?= htmlspecialchars($supplier['SupplierID']) ?>">
-                        <button type="submit" class="deletebutton"><i class="fas fa-trash"></i> Delete</button>
-                    </form>
+                    <div class="actions">
+                        <a href="SupplierHistory.php?id=<?= urlencode($supplier['SupplierID']) ?>" class="addbutton"><i class="fas fa-history"></i> History</a>
+                        <?php if (is_admin()): ?>
+                            <form method="POST" class="actions" onsubmit="return confirm('Delete this supplier?');">
+                                <a href="EditSupplier.php?id=<?= urlencode($supplier['SupplierID']) ?>" class="addbutton"><i class="fas fa-edit"></i> Edit</a>
+                                <input type="hidden" name="delete_id" value="<?= htmlspecialchars($supplier['SupplierID']) ?>">
+                                <button type="submit" class="deletebutton"><i class="fas fa-trash"></i> Delete</button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
                 </td>
-                <?php endif; ?>
             </tr>
         <?php endwhile; ?>
     <?php endif; ?>

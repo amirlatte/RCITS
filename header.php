@@ -15,6 +15,7 @@
                 <i class="fas fa-user-circle"></i> <?= htmlspecialchars($_SESSION['user_name']) ?>
                 <span class="rolebadge"><?= htmlspecialchars($_SESSION['user_role']) ?></span>
             </div>
+            <a href="ChangePassword.php" class="navlink"><i class="fas fa-key"></i> Change Password</a>
             <a href="logout.php" class="navlink"
                onclick="return confirm('Are you sure you want to log out?');">
                 <i class="fas fa-sign-out-alt"></i> Logout
@@ -38,6 +39,9 @@
         <div class="sidebar-title">Supplier and Purchase Management</div>
         <a href="SupplierList.php" class="<?= $active === 'suppliers' ? 'active' : '' ?>"><i class="fas fa-truck"></i> Suppliers</a>
         <a href="PurchaseOrder.php" class="<?= $active === 'po' ? 'active' : '' ?>"><i class="fas fa-file-invoice"></i> Purchase Orders</a>
+
+        <div class="sidebar-title">Reports</div>
+        <a href="Reports.php" class="<?= $active === 'reports' ? 'active' : '' ?>"><i class="fas fa-chart-bar"></i> Reports</a>
     </aside>
 
     <div class="maincontent">
