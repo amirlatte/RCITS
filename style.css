@@ -278,6 +278,7 @@ label { display: block; margin-bottom: 6px; font-weight: 600; color: #374151; fo
     box-shadow: 0 2px 10px rgba(15, 61, 46, 0.05);
 }
 .card .number { font-size: 2.1rem; font-weight: 800; color: var(--green-900); }
+.card .number.lowstock { color: #dc2626; }
 .card .label { color: var(--muted); margin-top: 4px; font-size: 0.9rem; font-weight: 500; }
 
 /* ===== Layout helpers ===== */
@@ -331,6 +332,29 @@ label { display: block; margin-bottom: 6px; font-weight: 600; color: #374151; fo
 .inputgroup { position: relative; }
 .inputgroup i { position: absolute; left: 15px; top: 14px; color: #94a3b8; }
 .inputgroup .forminput { padding-left: 42px; }
+
+/* ===== Staff theme (blue) ===== */
+body.role-staff { background-color: #f1f5f9; }
+body.role-staff .header { background: linear-gradient(90deg, #1e3a8a, #1d4ed8); }
+body.role-staff .rolebadge { background: #dbeafe; color: #1e3a8a; }
+body.role-staff .sidebar { background: linear-gradient(180deg, #172554, #1e3a8a); }
+body.role-staff .sidebar-title { color: #93c5fd; }
+body.role-staff .sidebar a { color: #e0ecff; }
+body.role-staff .sidebar a i { color: #93c5fd; }
+body.role-staff .sidebar a.active { background: #2563eb; color: white; }
+body.role-staff .sidebar a.active i { color: white; }
+body.role-staff h1 { color: #172554; }
+body.role-staff h1::after { background: #3b82f6; }
+body.role-staff h3 { color: #1e3a8a; }
+body.role-staff .addbutton { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+body.role-staff .addbutton:hover { box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35); }
+body.role-staff .forminput:focus { border-color: #2563eb; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.18); }
+body.role-staff .datalist th { background: #eff6ff; color: #172554; }
+body.role-staff .datalist tbody tr:hover td { background: #f5f9ff; }
+body.role-staff .card { border-left-color: #3b82f6; }
+body.role-staff .card .number { color: #172554; }
+body.role-staff .card .number.lowstock { color: #dc2626; }
+body.role-staff .footer { background: #172554; color: #bfdbfe; }
 
 /* ===== Small screens ===== */
 @media (max-width: 900px) {
