@@ -13,6 +13,7 @@ $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email']) && isset($_POST['password'])) {
     $email = trim($_POST['email']);
     $password = $_POST['password'];
+    $role = $_POST['role'] ?? '';
 
     $login_query = "SELECT UserID, UserName, UserPassword, UserRole FROM user WHERE UserEmail = ?";
     $login_stmt = $conn->prepare($login_query);
@@ -22,7 +23,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email']) && isset($_P
 
     if ($login_result->num_rows === 1) {
         $user = $login_result->fetch_assoc();
-        if (password_verify($password, $user['UserPassword'])) {
+        // Selected role must match the role saved for this account
+        if (password_verify($password, $user['UserPassword']) && $role === $user['UserRole']) {
             session_regenerate_id(true);
             $_SESSION['user_id'] = $user['UserID'];
             $_SESSION['user_name'] = $user['UserName'];
@@ -31,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email']) && isset($_P
             exit();
         }
     }
-    $message = '<div class="message error">Invalid email or password.</div>';
+    $message = '<div class="message error">Invalid email, password or role.</div>';
 }
 ?>
 
@@ -69,6 +71,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email']) && isset($_P
                     <div class="inputgroup">
                         <i class="fas fa-lock"></i>
                         <input type="password" name="password" class="forminput" placeholder="Enter your password" required>
+                    </div>
+                    <label>Role</label>
+                    <div class="inputgroup">
+                        <i class="fas fa-user-tag"></i>
+                        <select name="role" class="forminput" required>
+                            <option value="" disabled selected>Select your role</option>
+                            <option value="staff">Staff</option>
+                            <option value="admin">Admin</option>
+                        </select>
                     </div>
                     <button type="submit" class="addbutton"><i class="fas fa-sign-in-alt"></i> Login</button>
                 </form>
