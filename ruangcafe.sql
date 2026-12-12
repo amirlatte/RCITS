@@ -273,6 +273,25 @@ ALTER TABLE `purchaseorderitem`
 ALTER TABLE `stockmovement`
   ADD CONSTRAINT `stockmovement_ibfk_1` FOREIGN KEY (`ItemID`) REFERENCES `item` (`ItemID`),
   ADD CONSTRAINT `stockmovement_ibfk_2` FOREIGN KEY (`UserID`) REFERENCES `user` (`UserID`);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `accesslog` (blocked staff attempts on admin pages)
+-- If you already have the ruangcafe database, run only this CREATE TABLE statement
+--
+
+CREATE TABLE IF NOT EXISTS `accesslog` (
+  `LogID` int(11) NOT NULL AUTO_INCREMENT,
+  `UserID` int(11) DEFAULT NULL,
+  `UserName` varchar(100) NOT NULL,
+  `PageName` varchar(100) NOT NULL,
+  `AttemptTime` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`LogID`),
+  KEY `UserID` (`UserID`),
+  KEY `AttemptTime` (`AttemptTime`),
+  CONSTRAINT `accesslog_ibfk_1` FOREIGN KEY (`UserID`) REFERENCES `user` (`UserID`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

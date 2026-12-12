@@ -331,6 +331,23 @@ label { display: block; margin-bottom: 6px; font-weight: 600; color: #374151; fo
 .inputgroup { position: relative; }
 .inputgroup i { position: absolute; left: 15px; top: 14px; color: #94a3b8; }
 .inputgroup .forminput { padding-left: 42px; }
+.inputgroup input[name="password"] { padding-right: 46px; }
+.inputgroup input::-ms-reveal { display: none; } /* Edge already adds its own eye icon */
+.togglepassword {
+    position: absolute;
+    right: 4px;
+    top: 3px;
+    width: 36px;
+    height: 36px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.togglepassword i { position: static; color: var(--muted); }
+.togglepassword:focus-visible { outline: 2px solid var(--green-600); }
+.haserror .forminput { border-color: #ef4444; }
+.fielderror { color: #991b1b; font-size: 0.9rem; font-weight: 600; margin: -6px 0 16px 0; }
 
 /* ===== Small screens ===== */
 @media (max-width: 900px) {
