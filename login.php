@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email']) && isset($_P
             exit();
         }
     }
-    $message = '<div class="message error">Invalid email, password or role.</div>';
+    $message = 'Invalid email, password or role.';
 }
 ?>
 
@@ -60,17 +60,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email']) && isset($_P
             <div class="loginbox">
                 <h2>Welcome back</h2>
                 <p class="subtitle">Log in to continue to your dashboard.</p>
-                <?php if ($message) echo $message; ?>
-                <form method="POST">
+                <form method="POST"<?= $message ? ' class="haserror"' : '' ?>>
                     <label>Email</label>
                     <div class="inputgroup">
                         <i class="fas fa-envelope"></i>
-                        <input type="email" name="email" class="forminput" placeholder="you@ruangcafe.com" required>
+                        <input type="email" name="email" class="forminput" placeholder="Enter your email" required>
                     </div>
                     <label>Password</label>
                     <div class="inputgroup">
                         <i class="fas fa-lock"></i>
-                        <input type="password" name="password" class="forminput" placeholder="Enter your password" required>
+                        <input type="password" name="password" id="password" class="forminput" placeholder="Enter your password" required>
+                        <button type="button" id="togglepassword" class="togglepassword" aria-label="Show password" title="Show password"><i class="fas fa-eye"></i></button>
                     </div>
                     <label>Role</label>
                     <div class="inputgroup">
@@ -81,10 +81,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email']) && isset($_P
                             <option value="admin">Admin</option>
                         </select>
                     </div>
+                    <?php if ($message): ?>
+                        <div class="fielderror" role="alert"><i class="fas fa-exclamation-circle"></i> <?= htmlspecialchars($message) ?></div>
+                    <?php endif; ?>
                     <button type="submit" class="addbutton"><i class="fas fa-sign-in-alt"></i> Login</button>
                 </form>
             </div>
         </div>
     </div>
+    <script>
+        // Show or hide the typed password
+        const passwordInput = document.getElementById('password');
+        const toggleButton = document.getElementById('togglepassword');
+        toggleButton.addEventListener('click', function () {
+            const show = passwordInput.type === 'password';
+            const text = show ? 'Hide password' : 'Show password';
+            passwordInput.type = show ? 'text' : 'password';
+            toggleButton.setAttribute('aria-label', text);
+            toggleButton.title = text;
+            toggleButton.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+        });
+    </script>
 </body>
 </html>

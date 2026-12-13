@@ -18,6 +18,16 @@ $active = 'dashboard';
 include 'header.php';
 ?>
 
+<?php if (is_admin()): ?>
+    <?php foreach (get_access_alerts() as $alert): ?>
+        <div class="message error" role="alert">
+            <i class="fas fa-shield-alt"></i>
+            Security alert: <?= htmlspecialchars($alert['UserName']) ?> tried to open admin pages <?= (int)$alert['total'] ?> times in the last 24 hours.
+            <a href="UserList.php#accesslog">View attempts</a>
+        </div>
+    <?php endforeach; ?>
+<?php endif; ?>
+
 <div class="cards">
     <div class="card">
         <div class="number"><?= $total_items ?></div>
