@@ -29,10 +29,22 @@ include 'header.php';
 <?php endif; ?>
 
 <div class="cards">
-    <div class="card"><div class="number"><?= $total_items ?></div><div class="label">Total Items</div></div>
-    <div class="card"><div class="number lowstock"><?= $low_count ?></div><div class="label">Low Stock</div></div>
-    <div class="card"><div class="number lowstock"><?= $expiring_count ?></div><div class="label">Expiring in 7 Days</div></div>
-    <div class="card"><div class="number"><?= $pending_count ?></div><div class="label">Pending Orders</div></div>
+    <div class="card">
+        <div class="number"><?= $total_items ?></div>
+        <div class="label">Total Items</div>
+    </div>
+    <div class="card">
+        <div class="number <?= $low_count > 0 ? 'lowstock' : '' ?>"><?= $low_count ?></div>
+        <div class="label">Low Stock</div>
+    </div>
+    <div class="card">
+        <div class="number <?= $expiring_count > 0 ? 'lowstock' : '' ?>"><?= $expiring_count ?></div>
+        <div class="label">Expiring in 7 Days</div>
+    </div>
+    <div class="card">
+        <div class="number"><?= $pending_count ?></div>
+        <div class="label">Pending Orders</div>
+    </div>
 </div>
 
 <h3>Low Stock Alert</h3>

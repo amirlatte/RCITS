@@ -3,9 +3,9 @@
 <head>
     <title><?= htmlspecialchars($page_title) ?> - Ruang Cafe</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
 </head>
-<body>
+<body class="role-<?= htmlspecialchars($_SESSION['user_role']) ?>">
     <header class="header">
         <div class="header-left">
             <div class="Logo"><i class="fas fa-mug-hot"></i><span>Ruang Cafe Inventory</span></div>
