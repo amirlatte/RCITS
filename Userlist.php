@@ -22,6 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
 
 $users_result = $conn->query("SELECT UserID, UserName, UserEmail, UserRole FROM user ORDER BY UserName ASC");
 
+$access_log = get_access_log();
+
 $page_title = 'User List';
 $active = 'users';
 include 'header.php';
@@ -47,6 +49,25 @@ include 'header.php';
             </td>
         </tr>
     <?php endwhile; ?>
+    </tbody>
+</table>
+
+<h3 id="accesslog">Blocked Access Attempts</h3>
+<table class="datalist">
+    <thead>
+        <tr><th>Staff</th><th>Page</th><th>Date and Time</th></tr>
+    </thead>
+    <tbody>
+    <?php if (!$access_log): ?>
+        <tr><td colspan="3" style="text-align:center;color:#888;">No blocked attempts.</td></tr>
+    <?php endif; ?>
+    <?php foreach ($access_log as $log): ?>
+        <tr>
+            <td><?= htmlspecialchars($log['UserName']) ?></td>
+            <td><?= htmlspecialchars($log['PageName']) ?></td>
+            <td><?= htmlspecialchars($log['AttemptTime']) ?></td>
+        </tr>
+    <?php endforeach; ?>
     </tbody>
 </table>
 
