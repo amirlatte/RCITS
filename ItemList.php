@@ -41,6 +41,12 @@ $active = 'items';
 include 'header.php';
 ?>
 
+<?php if (isset($_GET['added']) && $_GET['added'] === '1'): ?>
+    <div class="message success">
+        Item added successfully! The new item is now available in the inventory list.
+    </div>
+<?php endif; ?>
+
 <form method="GET" class="linerow">
     <input type="text" name="q" class="forminput" placeholder="Search item name" value="<?= htmlspecialchars($q) ?>">
     <select name="category" class="forminput">
