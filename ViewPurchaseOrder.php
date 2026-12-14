@@ -1,5 +1,6 @@
 <?php
 require 'config.php';
+verify_csrf();
 
 // Get purchase order ID from URL
 $po_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -44,14 +45,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             throw new Exception('Invalid action.');
         }
 
-        $update_stmt = $conn->prepare("UPDATE purchaseorder SET POStatus = ? WHERE POID = ?");
+        // Only move the order out of 'pending' once
+        $update_stmt = $conn->prepare("UPDATE purchaseorder SET POStatus = ? WHERE POID = ? AND POStatus = 'pending'");
         $update_stmt->bind_param("si", $new_status, $po_id);
         $update_stmt->execute();
+        if ($update_stmt->affected_rows !== 1) {
+            throw new Exception('Only pending orders can be updated.');
+        }
 
         $conn->commit();
         $message = '<div class="message success">Purchase order marked as ' . htmlspecialchars($new_status) . '.</div>';
     } catch (mysqli_sql_exception $e) {
         $conn->rollback();
+        error_log('[RCITS] Failed to update purchase order ' . $po_id . ': ' . $e->getMessage());
         $message = '<div class="message error">Failed to update purchase order.</div>';
     } catch (Exception $e) {
         $conn->rollback();
@@ -114,14 +120,18 @@ include 'header.php';
 </table>
 
 <?php if ($po['POStatus'] === 'pending'): ?>
-    <form method="POST" class="actions" style="margin-top:20px;">
-        <button type="submit" name="action" value="receive" class="addbutton"
-                onclick="return confirm('Mark as received and add these items to stock?');">
+    <form method="POST" class="actions" style="margin-top:20px;"
+          onsubmit="this.querySelectorAll('button').forEach(function (b) { b.disabled = true; });">
+        <?= csrf_field() ?>
+        <!-- Disabled buttons don't submit their value, so the chosen action goes in this hidden field -->
+        <input type="hidden" name="action" id="po_action" value="">
+        <button type="submit" class="addbutton"
+                onclick="if (!confirm('Mark as received and add these items to stock?')) return false; document.getElementById('po_action').value = 'receive';">
             <i class="fas fa-check"></i> Receive Delivery
         </button>
         <?php if (is_admin()): ?>
-            <button type="submit" name="action" value="cancel" class="deletebutton"
-                    onclick="return confirm('Cancel this order?');">
+            <button type="submit" class="deletebutton"
+                    onclick="if (!confirm('Cancel this order?')) return false; document.getElementById('po_action').value = 'cancel';">
                 <i class="fas fa-times"></i> Cancel Order
             </button>
         <?php endif; ?>

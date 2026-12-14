@@ -1,6 +1,7 @@
 <?php
 require 'config.php';
 require_admin();
+verify_csrf();
 
 $suppliers_result = $conn->query("SELECT SupplierID, SupplierName FROM supplier ORDER BY SupplierName ASC");
 $items_result = $conn->query("SELECT ItemID, ItemName, ItemUnit, ItemCost FROM item ORDER BY ItemName ASC");
@@ -10,32 +11,39 @@ $items = $items_result->fetch_all(MYSQLI_ASSOC);
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['supplier_id'])) {
     $supplier_id = (int)$_POST['supplier_id'];
-    $po_date = $_POST['po_date'];
-    $item_ids = $_POST['item_id'];
-    $quantities = $_POST['quantity'];
-    $costs = $_POST['unit_cost'];
+    $po_date = trim($_POST['po_date'] ?? '');
+    $item_ids = isset($_POST['item_id']) && is_array($_POST['item_id']) ? $_POST['item_id'] : [];
+    $quantities = isset($_POST['quantity']) && is_array($_POST['quantity']) ? $_POST['quantity'] : [];
+    $costs = isset($_POST['unit_cost']) && is_array($_POST['unit_cost']) ? $_POST['unit_cost'] : [];
 
-    // Collect valid lines
+    // Collect valid lines (values rounded to match DECIMAL(10,2) columns)
+    $max_value = 99999999.99;
     $lines = [];
     $valid = true;
-    for ($i = 0; $i < count($item_ids); $i++) {
-        if ($item_ids[$i] === '') {
+    foreach ($item_ids as $i => $item_id) {
+        if ($item_id === '') {
             continue;
         }
-        $line_quantity = (float)$quantities[$i];
-        $line_cost = (float)$costs[$i];
-        if ($line_quantity <= 0 || $line_cost < 0) {
+        $line_quantity = round((float)($quantities[$i] ?? 0), 2);
+        $line_cost = round((float)($costs[$i] ?? 0), 2);
+        if ($line_quantity < 0.01 || $line_cost < 0 || $line_quantity > $max_value || $line_cost > $max_value) {
             $valid = false;
             break;
         }
-        $lines[] = ['item_id' => (int)$item_ids[$i], 'quantity' => $line_quantity, 'cost' => $line_cost];
+        $lines[] = ['item_id' => (int)$item_id, 'quantity' => $line_quantity, 'cost' => $line_cost];
     }
+
+    // Order date must be a real calendar date in Y-m-d format
+    $parsed_date = DateTime::createFromFormat('Y-m-d', $po_date);
+    $date_valid = $parsed_date !== false && $parsed_date->format('Y-m-d') === $po_date;
 
     // Validation
     if ($supplier_id === 0 || $po_date === '') {
         $message = '<div class="message error">Supplier and date are required.</div>';
+    } elseif (!$date_valid) {
+        $message = '<div class="message error">Please enter a valid order date.</div>';
     } elseif (!$valid) {
-        $message = '<div class="message error">Quantity must be more than 0 and cost cannot be negative.</div>';
+        $message = '<div class="message error">Quantity must be at least 0.01 and cost cannot be negative.</div>';
     } elseif (count($lines) === 0) {
         $message = '<div class="message error">Add at least one item to the order.</div>';
     } else {
@@ -56,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['supplier_id'])) {
             exit();
         } catch (mysqli_sql_exception $e) {
             $conn->rollback();
+            error_log('[RCITS] Failed to create purchase order: ' . $e->getMessage());
             $message = '<div class="message error">Failed to create purchase order.</div>';
         }
     }
@@ -66,7 +75,8 @@ $active = 'po';
 include 'header.php';
 ?>
 
-<form method="POST">
+<form method="POST" onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+    <?= csrf_field() ?>
     <label>Supplier</label>
     <select name="supplier_id" class="forminput" required>
         <option value="">Select supplier</option>
@@ -88,7 +98,7 @@ include 'header.php';
                     </option>
                 <?php endforeach; ?>
             </select>
-            <input type="number" step="0.01" min="0" name="quantity[]" class="forminput" placeholder="Quantity">
+            <input type="number" step="0.01" min="0.01" name="quantity[]" class="forminput" placeholder="Quantity">
             <input type="number" step="0.01" min="0" name="unit_cost[]" class="forminput" placeholder="Cost per unit">
         </div>
     </div>

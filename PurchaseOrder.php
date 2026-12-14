@@ -1,5 +1,6 @@
 <?php
 require 'config.php';
+verify_csrf();
 
 // Handle delete action (admin only, not for received orders)
 $message = '';
@@ -29,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_id'])) {
             $message = '<div class="message success">Purchase order deleted successfully.</div>';
         } catch (mysqli_sql_exception $e) {
             $conn->rollback();
+            error_log('[RCITS] Failed to delete purchase order ' . $delete_id . ': ' . $e->getMessage());
             $message = '<div class="message error">Failed to delete purchase order.</div>';
         }
     }
@@ -69,6 +71,7 @@ include 'header.php';
                 <td><?= htmlspecialchars($po['UserName']) ?></td>
                 <td>
                     <form method="POST" class="actions" onsubmit="return confirm('Delete this purchase order?');">
+                        <?= csrf_field() ?>
                         <a href="ViewPurchaseOrder.php?id=<?= urlencode($po['POID']) ?>" class="addbutton"><i class="fas fa-eye"></i> View</a>
                         <?php if (is_admin() && $po['POStatus'] !== 'received'): ?>
                             <input type="hidden" name="delete_id" value="<?= htmlspecialchars($po['POID']) ?>">
