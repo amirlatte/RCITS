@@ -39,7 +39,7 @@ include 'header.php';
     </div>
     <div class="card">
         <div class="number <?= $expiring_count > 0 ? 'lowstock' : '' ?>"><?= $expiring_count ?></div>
-        <div class="label">Expiring in 7 Days</div>
+        <div class="label">Expired / Expiring in 7 Days</div>
     </div>
     <div class="card">
         <div class="number"><?= $pending_count ?></div>

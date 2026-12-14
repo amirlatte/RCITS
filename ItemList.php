@@ -41,6 +41,8 @@ $active = 'items';
 include 'header.php';
 ?>
 
+<?= $message ?>
+
 <?php if (isset($_GET['added']) && $_GET['added'] === '1'): ?>
     <div class="message success">
         Item added successfully! The new item is now available in the inventory list.
@@ -74,7 +76,12 @@ include 'header.php';
     </thead>
     <tbody>
     <?php if ($items_result->num_rows === 0): ?>
-        <tr><td colspan="8" style="text-align:center;color:#888;">No items found.</td></tr>
+        <tr>
+            <td colspan="<?= is_admin() ? 8 : 7 ?>"
+                style="text-align:center;color:#888;">
+                No items found.
+            </td>
+        </tr>
     <?php else: ?>
         <?php while ($item = $items_result->fetch_assoc()): ?>
             <tr>
