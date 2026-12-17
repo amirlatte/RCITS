@@ -31,8 +31,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['item_name'])) {
         !is_numeric($_POST['cost'])
     ) {
         $message = '<div class="message error">Please enter valid numbers for quantity, minimum stock and cost.</div>';
-    } elseif ($quantity < 0 || $min_stock < 0 || $cost < 0) {
-        $message = '<div class="message error">Quantity, minimum stock and cost cannot be negative.</div>';
+    } elseif (!is_finite($quantity) || !is_finite($min_stock) || !is_finite($cost)) {
+        $message = '<div class="message error">Please enter valid finite numbers.</div>';
+    } elseif ($quantity < 0.01 || $min_stock < 0.01) {
+        $message = '<div class="message error">Opening quantity and minimum stock level must be at least 0.01.</div>';
+    } elseif ($cost < 0) {
+        $message = '<div class="message error">Cost cannot be negative.</div>';
     } else {
         $conn->begin_transaction();
 
@@ -219,6 +223,8 @@ include 'header.php';
     </p>
 </div>
 
+<?= $message ?>
+
 <form method="POST" class="add-item-form">
 
     <div class="form-note">
@@ -332,14 +338,15 @@ include 'header.php';
                 name="quantity"
                 class="forminput"
                 step="0.01"
-                min="0"
-                value="<?= htmlspecialchars($_POST['quantity'] ?? '0', ENT_QUOTES, 'UTF-8') ?>"
+                min="0.01"
+                placeholder="e.g. 10"
+                value="<?= htmlspecialchars($_POST['quantity'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                 required
             >
 
             <small class="field-help">
                 Enter the current quantity available when registering
-                this item. Enter 0 if no stock is available.
+                this item. The quantity must be at least 0.01.
             </small>
         </div>
 
@@ -355,14 +362,14 @@ include 'header.php';
                 name="min_stock"
                 class="forminput"
                 step="0.01"
-                min="0"
+                min="0.01"
                 placeholder="e.g. 5"
                 value="<?= htmlspecialchars($_POST['min_stock'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                 required
             >
 
             <small class="field-help">
-                Set the minimum quantity required.
+                Set the minimum quantity required (at least 0.01).
                 A low-stock alert appears when stock reaches
                 or falls below this level.
             </small>
