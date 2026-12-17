@@ -4,6 +4,16 @@
     <title><?= htmlspecialchars($page_title) ?> - Ruang Cafe</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
+    <script>
+        // Back button after logout: the browser may show a saved copy of this page.
+        // Load it again so config.php can send logged-out users to login.php.
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                document.documentElement.style.display = 'none';
+                window.location.replace(window.location.pathname + window.location.search);
+            }
+        });
+    </script>
 </head>
 <body class="role-<?= htmlspecialchars($_SESSION['user_role']) ?>">
     <header class="header">
